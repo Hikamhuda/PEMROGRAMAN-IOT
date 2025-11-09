@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Dashboard - Hikam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
+            border-bottom: 1px solid #e1e8ed;
+            padding: 24px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: #1a202c;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 400;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px;
+        }
+        
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s ease;
+        }
+        
+        .card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .card-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+        }
+        
+        .card-content {
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
+        }
+        
+        .card-value {
+            font-size: 40px;
+            font-weight: 700;
+            color: #1a202c;
+            line-height: 1;
+        }
+        
+        .card-unit {
+            font-size: 18px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        
+        .control-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+            height: fit-content;
+        }
+        
+        .control-header {
+            margin-bottom: 20px;
+        }
+        
+        .control-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 4px;
+        }
+        
+        .control-desc {
+            font-size: 13px;
+            color: #64748b;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        button {
+            padding: 16px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border: 2px solid;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-on {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+        
+        .btn-on:hover {
+            background: #059669;
+            border-color: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-off {
+            background: white;
+            color: #ef4444;
+            border-color: #ef4444;
+        }
+        
+        .btn-off:hover {
+            background: #ef4444;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-on {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-off {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .status-on .status-dot {
+            background: #10b981;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-off .status-dot {
+            background: #ef4444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            color: #1a202c;
+            font-weight: 600;
+        }
+
+        .parsing-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .parsing-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 20px;
+        }
+
+        .parsing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .parsing-card {
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .parsing-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .parsing-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1a202c;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px;
+            font-size: 14px;
+            color: #1a202c;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+        
+        @media (max-width: 768px) {
+            .info-section {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+            }
+            
+            .header-content {
+                padding: 0 20px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>Dashboard Monitoring IoT</h1>
+            <div class="subtitle">Sistem monitoring sensor suhu, kelembaban, dan kecerahan berbasis ESP32</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="main-grid">
+            <div class="sensor-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Suhu</div>
+                        <div class="card-indicator"></div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-value" id="suhu">--</div>
+                        <span class="card-unit">°C</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Kelembaban</div>
+                        <div class="card-indicator"></div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-value" id="kelembaban">--</div>
+                        <span class="card-unit">%</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Kecerahan</div>
+                        <div class="card-indicator"></div>
+                    </div>
+                    <div class="card-content">
+                        <div class="card-value" id="kecerahan">--</div>
+                        <span class="card-unit">%</span>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Status Lampu</div>
+                    </div>
+                    <div id="status-lampu">
+                        <span class="status-badge status-off">
+                            <span class="status-dot"></span>
+                            OFF
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="control-section">
+                <div class="control-header">
+                    <div class="control-title">Kontrol Relay</div>
+                    <div class="control-desc">Kendalikan perangkat secara remote</div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-on" onclick="controlRelay('ON')">
+                        NYALAKAN
+                    </button>
+                    <button class="btn-off" onclick="controlRelay('OFF')">
+                        MATIKAN
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-section">
+            <div class="info-item">
+                <span class="info-label">Terakhir Update</span>
+                <span class="info-value" id="timestamp">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Status Koneksi</span>
+                <span class="info-value" id="connection-status">Terhubung</span>
+            </div>
+        </div>
+
+        <div class="parsing-section">
+            <div class="parsing-title">Hasil Parsing Data</div>
+            
+            <div class="parsing-grid">
+                <div class="parsing-card">
+                    <div class="parsing-label">Suhu Maksimum</div>
+                    <div class="parsing-value" id="suhumax">--</div>
+                </div>
+                <div class="parsing-card">
+                    <div class="parsing-label">Suhu Minimum</div>
+                    <div class="parsing-value" id="suhumin">--</div>
+                </div>
+                <div class="parsing-card">
+                    <div class="parsing-label">Suhu Rata-rata</div>
+                    <div class="parsing-value" id="suhurata">--</div>
+                </div>
+            </div>
+
+            <div class="control-title" style="margin-bottom: 12px;">Data Suhu & Humidity Maksimum</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Suhu</th>
+                            <th>Humidity</th>
+                            <th>Kecerahan</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="max-data-table">
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #64748b;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="control-title" style="margin: 20px 0 12px 0;">Bulan & Tahun Maksimum</div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Bulan-Tahun</th>
+                        </tr>
+                    </thead>
+                    <tbody id="month-year-table">
+                        <tr>
+                            <td style="text-align: center; color: #64748b;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:3000';
+        
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_URL}/api/data`);
+                const data = await response.json();
+                
+                document.getElementById('suhu').textContent = data.suhu.toFixed(1);
+                document.getElementById('kelembaban').textContent = data.kelembaban.toFixed(1);
+                document.getElementById('kecerahan').textContent = data.kecerahan;
+                
+                const statusElement = document.getElementById('status-lampu');
+                if (data.status_lampu === "1") {
+                    statusElement.innerHTML = '<span class="status-badge status-on"><span class="status-dot"></span>ON</span>';
+                } else {
+                    statusElement.innerHTML = '<span class="status-badge status-off"><span class="status-dot"></span>OFF</span>';
+                }
+                
+                const date = new Date(data.timestamp);
+                document.getElementById('timestamp').textContent = date.toLocaleTimeString('id-ID');
+                document.getElementById('connection-status').textContent = 'Terhubung';
+            } catch (error) {
+                console.error('Error fetching data:', error);
+                document.getElementById('connection-status').textContent = 'Terputus';
+            }
+        }
+
+        async function fetchParsingData() {
+            try {
+                const response = await fetch(`${API_URL}/api/parsing`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Parsing data received:', data); // Debug
+                
+                // Update statistik suhu
+                if (data.suhumax !== null && data.suhumax !== undefined) {
+                    document.getElementById('suhumax').textContent = data.suhumax.toFixed(1) + '°C';
+                } else {
+                    document.getElementById('suhumax').textContent = '--';
+                }
+                
+                if (data.suhumin !== null && data.suhumin !== undefined) {
+                    document.getElementById('suhumin').textContent = data.suhumin.toFixed(1) + '°C';
+                } else {
+                    document.getElementById('suhumin').textContent = '--';
+                }
+                
+                if (data.suhurata !== null && data.suhurata !== undefined) {
+                    document.getElementById('suhurata').textContent = data.suhurata + '°C';
+                } else {
+                    document.getElementById('suhurata').textContent = '--';
+                }
+                
+                // Update tabel data maksimum
+                const maxDataTable = document.getElementById('max-data-table');
+                if (data.nilai_suhu_max_humid_max && data.nilai_suhu_max_humid_max.length > 0) {
+                    maxDataTable.innerHTML = data.nilai_suhu_max_humid_max.map(item => `
+                        <tr>
+                            <td>${item.idx}</td>
+                            <td>${item.suhun.toFixed(1)}°C</td>
+                            <td>${item.humid.toFixed(1)}%</td>
+                            <td>${item.kecerahan}%</td>
+                            <td>${new Date(item.timestamp).toLocaleString('id-ID')}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    maxDataTable.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #64748b;">Belum ada data. Tunggu hingga sensor mengirim data.</td></tr>';
+                }
+                
+                // Update tabel month_year
+                const monthYearTable = document.getElementById('month-year-table');
+                if (data.month_year_max && data.month_year_max.length > 0) {
+                    monthYearTable.innerHTML = data.month_year_max.map(item => `
+                        <tr>
+                            <td>${item.month_year}</td>
+                        </tr>
+                    `).join('');
+                } else {
+                    monthYearTable.innerHTML = '<tr><td style="text-align: center; color: #64748b;">Belum ada data. Tunggu hingga sensor mengirim data.</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error fetching parsing data:', error);
+                document.getElementById('suhumax').textContent = 'Error';
+                document.getElementById('suhumin').textContent = 'Error';
+                document.getElementById('suhurata').textContent = 'Error';
+            }
+        }
+        
+        async function controlRelay(command) {
+            try {
+                const response = await fetch(`${API_URL}/api/control`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ command })
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    setTimeout(fetchData, 500);
+                }
+            } catch (error) {
+                console.error('Error controlling relay:', error);
+            }
+        }
+        
+        // Update data setiap 2 detik
+        fetchData();
+        fetchParsingData();
+        setInterval(fetchData, 2000);
+        setInterval(fetchParsingData, 5000);
+    </script>
+</body>
+</html>
